@@ -99,8 +99,8 @@ cd ubuntu-initial-setup
 ./install.sh --lang=en
 ./install.sh --lang=pt
 
-# Run specifically with Headless / WSL profile (CLI only)
-./install.sh --headless
+# Run specifically with Terminal only profile (Ubuntu Server / WSL)
+./install.sh --server
 
 # Install Everything (requests final confirmation)
 ./install.sh --all
@@ -139,9 +139,9 @@ cd ubuntu-initial-setup
 | :--- | :--- |
 | `--lang=LANG` | Sets UI and descriptions language: `en` (default) or `pt` |
 | `--all` | Preselects all modules and items; displays confirmation before running |
-| `--headless`, `--wsl` | Activates Headless/WSL profile (omits GUI packages & desktop modules) |
-| `--desktop` | Activates Standard Ubuntu Desktop profile |
-| `--profile=TYPE` | Sets environment profile: `desktop` or `headless` (or `wsl`) |
+| `--headless`, `--wsl`, `--server` | Activates Terminal only profile (Ubuntu Server / WSL); omits GUI packages & desktop modules |
+| `--desktop` | Activates Ubuntu Desktop profile |
+| `--profile=TYPE` | Sets environment profile: `desktop` or `headless` (or `wsl`/`server`) |
 | `--all --yes` | Fully headless; selects all items and installs without prompts |
 | `--update` | Fresh reinstall of all tools, fetching latest versions |
 | `--retry` | Reads `results/failure.txt` and runs only tools that failed |
@@ -157,7 +157,7 @@ cd ubuntu-initial-setup
 flowchart TD
     Start([Execute ./install.sh]) --> CheckTTY{Interactive TTY?}
     CheckTTY -- "No without --yes" --> Error[Exit with Error]
-    CheckTTY -- Yes --> EnvSelect[Environment: Desktop vs. Headless/WSL]
+    CheckTTY -- Yes --> EnvSelect[Environment: Desktop vs. Terminal only (Server/WSL)]
     
     EnvSelect --> ModeSelect[Mode: New / Continue / Retry]
     ModeSelect --> CatMenu[Select Categories Checklist - Defaults to OFF]

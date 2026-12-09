@@ -20,9 +20,9 @@ Usage / Uso: ./install.sh [OPTION]
 Options / Opções:
   --lang=LANG           Set UI language: "en" (default) or "pt"
   --all                 Select all modules and items (requests confirmation)
-  --headless, --wsl     Activate Headless / WSL profile (CLI / terminal only)
-  --desktop             Activate Standard Desktop profile (default in desktop)
-  --profile=TYPE        Set environment profile: "desktop" or "headless" (wsl)
+  --headless, --wsl, --server  Activate Terminal only profile (Ubuntu Server / WSL)
+  --desktop             Activate Ubuntu Desktop profile (default in desktop)
+  --profile=TYPE        Set environment profile: "desktop" or "headless" (wsl/server)
   --update              Select all modules/items and clean history
   --retry               Preselect only previously failed items
   --continue            Continue install skipping already successful items
@@ -35,7 +35,7 @@ Examples:
   ./install.sh                 # interactive menu
   ./install.sh --lang=en       # interactive menu in English
   ./install.sh --lang=pt       # interactive menu in Portuguese
-  ./install.sh --headless      # CLI/WSL profile
+  ./install.sh --server        # Terminal only (Ubuntu Server / WSL)
   ./install.sh --all --yes     # unattended full install
   ./install.sh --retry         # retry failures
 EOF
@@ -60,10 +60,10 @@ for arg in "$@"; do
     --update)          MODE="update"   ;;
     --retry)           MODE="retry"    ;;
     --continue)        MODE="continue" ;;
-    --headless|--wsl)  PROFILE="headless" ;;
-    --desktop)         PROFILE="desktop"  ;;
-    --profile=headless|--profile=wsl) PROFILE="headless" ;;
-    --profile=desktop) PROFILE="desktop"  ;;
+    --headless|--wsl|--server)  PROFILE="headless" ;;
+    --desktop)                  PROFILE="desktop"  ;;
+    --profile=headless|--profile=wsl|--profile=server) PROFILE="headless" ;;
+    --profile=desktop)          PROFILE="desktop"  ;;
     --lang=en|--en)    CLI_LANG="en"   ;;
     --lang=pt|--lang=pt-br|--lang=pt_BR|--pt) CLI_LANG="pt" ;;
     --yes|-y)          ASSUME_YES=true ;;
@@ -126,13 +126,13 @@ if [ -z "$MODE" ]; then
 
     env_title="ubuntu-initial-setup — Target Environment"
     env_prompt="Select target environment:"
-    env_desktop="Standard Ubuntu (Desktop + GUI + CLI)"
-    env_headless="Headless / WSL (Terminal & CLI only)"
+    env_desktop="Ubuntu Desktop (GUI + CLI)"
+    env_headless="Terminal only (Ubuntu Server / WSL)"
     if $is_pt; then
       env_title="ubuntu-initial-setup — Ambiente"
       env_prompt="Escolha o ambiente de instalação:"
-      env_desktop="Standard Ubuntu (Desktop + GUI + CLI)"
-      env_headless="Headless / WSL (Terminal & CLI apenas)"
+      env_desktop="Ubuntu Desktop (GUI + CLI)"
+      env_headless="Somente terminal (Ubuntu Server / WSL)"
     fi
 
     PROFILE=$(whiptail --title "$env_title" \
