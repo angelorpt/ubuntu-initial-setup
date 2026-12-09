@@ -305,7 +305,7 @@ catalog_item_is_gui() {
     return 0
   fi
   case "$func" in
-    install_vscode|install_postman|install_virtualbox|install_antigravity_ide)
+    install_vscode|install_postman|install_virtualbox|install_antigravity_ide|install_antigravity2|install_gogh)
       return 0
       ;;
     *)

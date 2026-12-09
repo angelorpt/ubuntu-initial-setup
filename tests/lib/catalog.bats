@@ -123,7 +123,16 @@ teardown() {
   run catalog_item_is_gui DEV install_antigravity_ide
   [ "$status" -eq 0 ]
 
+  run catalog_item_is_gui DEV install_antigravity2
+  [ "$status" -eq 0 ]
+
+  run catalog_item_is_gui CONFIG install_gogh
+  [ "$status" -eq 0 ]
+
   run catalog_item_is_gui DEV install_docker
+  [ "$status" -eq 1 ]
+
+  run catalog_item_is_gui CONFIG prompt_git_credentials
   [ "$status" -eq 1 ]
 
   run catalog_item_is_gui TOOLS_DESKTOP install_flameshot
