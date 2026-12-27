@@ -39,9 +39,9 @@ EOF
 }
 
 install_yarn_classic() {
-  # https://classic.yarnpkg.com
+  # https://classic.yarnpkg.com/en/docs/install
   print_header "Yarn Classic" "Gerenciador de pacotes (linha 1.22.x)"
-  print_details "https://classic.yarnpkg.com" \
+  print_details "https://classic.yarnpkg.com/en/docs/install" \
     "Versão clássica mantida em 1.22.x, instalada globalmente via npm" \
     "Alternativa ao npm com cache offline e instalação paralela" \
     "Para o Yarn moderno (4.x), use o item Yarn Berry" \
@@ -148,11 +148,11 @@ install_live_server() {
 
 install_9router() {
   # https://github.com/decolua/9router
-  print_header "9Router" "Roteador CLI"
+  print_header "9Router" "Roteador de IA local"
   print_details "https://github.com/decolua/9router" \
-    "Roteador leve e rápido para linha de comando" \
-    "Organiza comandos em rotas estilo framework web" \
-    "Uso: 9router exec caminho"
+    "Roteador/proxy de IA local (compatível com Claude Code, Codex, Cursor, Cline etc.)" \
+    "Dashboard web em http://localhost:20128" \
+    "Uso: 9router"
   npm i -g 9router
   log_success "9Router instalado"
 }
@@ -163,14 +163,12 @@ install_openspec() {
   print_details "https://openspec.dev/docs/installation" \
     "Planeja, implementa e arquiva mudanças em projetos" \
     "Gera specs técnicas, rastreia tasks, sincroniza com código" \
-    "Uso: openspec init, openspec update, openspec archive" \
-    "Requisito: Node >= 20.19.0 (instalação global via npm pertence à versão ativa do Node)" \
-    "Ao trocar de versão com nvm use, reinstale: npm i -g @fission-ai/openspec@latest"
-  if ! node -e 'const [maj, min] = process.versions.node.split(".").map(Number); process.exit(maj > 20 || (maj === 20 && min >= 19) ? 0 : 1)'; then
-    log_error "OpenSpec exige Node >= 20.19.0 (versão ativa: $(node --version))"
+    "Uso: openspec init, openspec update, openspec archive"
+  if ! curl -fsSL https://openspec.dev/cli/install.sh | sh; then
+    log_error "Falha ao baixar ou executar o instalador oficial do OpenSpec"
     return 1
   fi
-  npm install -g @fission-ai/openspec@latest
+  export PATH="$HOME/.local/bin:$PATH"
   command -v openspec >/dev/null || { log_error "openspec não encontrado no PATH após a instalação"; return 1; }
   log_success "OpenSpec instalado: $(openspec --version)"
 }

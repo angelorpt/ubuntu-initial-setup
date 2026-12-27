@@ -51,18 +51,30 @@ install_victor_mono() {
     "Uso: configurar no VSCode para ver itálico cursivo em markdown"
   local fonts_dir="${HOME}/.local/share/fonts"
   mkdir -p "$fonts_dir"
-  local tag url
-  tag=$(curl -s https://api.github.com/repos/rubjo/victor-mono/releases/latest | grep '"tag_name":' | cut -d'"' -f4)
-  [ -z "$tag" ] && log_error "Não foi possível obter versão do Victor Mono" && return 1
-  url="https://github.com/rubjo/victor-mono/releases/download/${tag}/VictorMonoAll.zip"
+  local url="https://github.com/rubjo/victor-mono/raw/refs/heads/master/public/VictorMonoAll.zip"
   pushd /tmp > /dev/null || return 1
-  wget -q -O victormono.zip "$url"
-  unzip -o -q victormono.zip -d victormono
-  cp victormono/*.ttf "$fonts_dir/" 2>/dev/null || true
+  if ! wget -q -O victormono.zip "$url"; then
+    log_error "Falha ao baixar Victor Mono"
+    rm -f victormono.zip
+    popd > /dev/null || return 1
+    return 1
+  fi
+  if ! unzip -o -q victormono.zip -d victormono; then
+    log_error "Falha ao extrair Victor Mono"
+    rm -rf victormono victormono.zip
+    popd > /dev/null || return 1
+    return 1
+  fi
+  if ! cp victormono/*.ttf "$fonts_dir/" 2>/dev/null; then
+    log_error "Nenhum arquivo .ttf encontrado no ZIP do Victor Mono"
+    rm -rf victormono victormono.zip
+    popd > /dev/null || return 1
+    return 1
+  fi
   rm -rf victormono victormono.zip
   popd > /dev/null || return 1
   fc-cache -f
-  log_success "Victor Mono ${tag#v} instalado em $fonts_dir"
+  log_success "Victor Mono instalado em $fonts_dir"
 }
 
 install_monaspace() {
@@ -74,14 +86,31 @@ install_monaspace() {
     "Uso: configurar Neon como principal, variantes para destaques"
   local fonts_dir="${HOME}/.local/share/fonts"
   mkdir -p "$fonts_dir"
-  local tag url
+  local tag url ttf
   tag=$(curl -s https://api.github.com/repos/githubnext/monaspace/releases/latest | grep '"tag_name":' | cut -d'"' -f4)
   [ -z "$tag" ] && log_error "Não foi possível obter versão do Monaspace" && return 1
-  url="https://github.com/githubnext/monaspace/releases/download/${tag}/monaspace-${tag#v}.zip"
+  url="https://github.com/githubnext/monaspace/releases/download/${tag}/monaspace-variable-${tag}.zip"
   pushd /tmp > /dev/null || return 1
-  wget -q -O monaspace.zip "$url"
-  unzip -o -q monaspace.zip -d monaspace
-  find monaspace -name '*.ttf' -exec cp {} "$fonts_dir/" \; 2>/dev/null || true
+  if ! wget -q -O monaspace.zip "$url"; then
+    log_error "Falha ao baixar Monaspace"
+    rm -f monaspace.zip
+    popd > /dev/null || return 1
+    return 1
+  fi
+  if ! unzip -o -q monaspace.zip -d monaspace; then
+    log_error "Falha ao extrair Monaspace"
+    rm -rf monaspace monaspace.zip
+    popd > /dev/null || return 1
+    return 1
+  fi
+  ttf=$(find monaspace -name '*.ttf' -print -quit)
+  if [ -z "$ttf" ]; then
+    log_error "Nenhum arquivo .ttf encontrado no ZIP do Monaspace"
+    rm -rf monaspace monaspace.zip
+    popd > /dev/null || return 1
+    return 1
+  fi
+  find monaspace -name '*.ttf' -exec cp {} "$fonts_dir/" \;
   rm -rf monaspace monaspace.zip
   popd > /dev/null || return 1
   fc-cache -f
