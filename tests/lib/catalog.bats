@@ -36,7 +36,7 @@ teardown() {
 
 @test "known module totals" {
   [ "$(catalog_module_total BASE)" -eq 4 ]
-  [ "$(catalog_module_total DEV)" -eq 23 ]
+  [ "$(catalog_module_total DEV)" -eq 21 ]
   [ "$(catalog_module_total NPM_GLOBALS)" -eq 12 ]
 }
 
@@ -120,10 +120,13 @@ teardown() {
   run catalog_item_is_gui DEV install_virtualbox
   [ "$status" -eq 0 ]
 
-  run catalog_item_is_gui DEV install_antigravity_ide
+  run catalog_item_is_gui DEV install_dbeaver
   [ "$status" -eq 0 ]
 
-  run catalog_item_is_gui DEV install_antigravity2
+  run catalog_item_is_gui AI install_antigravity_ide
+  [ "$status" -eq 0 ]
+
+  run catalog_item_is_gui AI install_antigravity2
   [ "$status" -eq 0 ]
 
   run catalog_item_is_gui CONFIG install_gogh
