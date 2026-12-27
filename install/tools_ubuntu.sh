@@ -78,7 +78,7 @@ install_ufw() {
 }
 
 install_unattended_upgrades() {
-  # https://wiki.debian.org/UnattendedUpgrades
+  # https://wiki.debian.org/PeriodicUpdates
   print_header "Unattended Upgrades" "Atualizações automáticas de segurança"
   print_details "https://wiki.debian.org/UnattendedUpgrades" \
     "Baixa e instala atualizações críticas de segurança automaticamente" \
