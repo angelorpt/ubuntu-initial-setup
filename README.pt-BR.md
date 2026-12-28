@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/plataforma-Ubuntu%2022.04%20%7C%2024.04-E95420.svg?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu">
   <img src="https://img.shields.io/badge/bash-5.0+-4EAA25.svg?style=for-the-badge&logo=gnubash&logoColor=white" alt="Bash">
   <img src="https://img.shields.io/badge/testes-BATS%20%2B%20ShellCheck-brightgreen.svg?style=for-the-badge" alt="Testes">
+  <a href="https://github.com/angelorpt/ubuntu-initial-setup/releases/latest"><img src="https://img.shields.io/github/v/release/angelorpt/ubuntu-initial-setup?style=for-the-badge&color=blue" alt="Última release"></a>
 </p>
 
 <p align="center">
@@ -43,6 +44,7 @@ Suíte modular, resiliente e interativa em Shell Script desenvolvida para automa
   - [NPM Globals](#npm-globals)
 - [Arquitetura e Boas Práticas](#arquitetura-e-boas-práticas)
 - [Testes e Qualidade](#testes-e-qualidade)
+- [Releases](#releases)
 - [Estrutura de Diretórios](#estrutura-de-diretórios)
 - [Como Adicionar Novos Programas](#como-adicionar-novos-programas)
 - [Licença](#licença)
@@ -409,12 +411,30 @@ bash tests/lint.sh
 bats tests/lib/
 ```
 
+A integração contínua executa esses testes em todo push e pull request para `main` ou `develop`.
+
+---
+
+## Releases
+
+As releases são publicadas a partir da branch `main` pelo workflow **Release** (`Actions` → `Release` → `Run workflow`):
+
+- `bump`: `patch`, `minor` ou `major` aplicado à última tag SemVer estável (base `v0.0.0`)
+- `prerelease`: cria a próxima tag de release candidate (`vX.Y.Z-rc.N`)
+- `dry_run`: padrão `true`; quando habilitado, calcula a tag e imprime as notas geradas sem criar tag nem GitHub Release
+
+O pipeline executa toda a suíte de testes primeiro, gera notas categorizadas e `CHANGELOG.md` a partir dos Conventional Commits com `git-cliff`, cria uma tag anotada e anexa à GitHub Release o tarball versionado do código-fonte, seu checksum SHA-256 e o `CHANGELOG.md`.
+
 ---
 
 ## Estrutura de Diretórios
 
 ```text
 ubuntu-initial-setup/
+├── .github/workflows/
+│   ├── test.yml            # Workflow de CI (reutilizável)
+│   └── release.yml         # Workflow manual de release (workflow_dispatch)
+├── cliff.toml              # Configuração do git-cliff para changelog e notas de release
 ├── bootstrap.sh            # Script de bootstrap remoto (curl | bash)
 ├── install.sh              # Ponto de entrada CLI e TUI Whiptail
 ├── install/                # Scripts de instalação divididos por categoria
