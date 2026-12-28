@@ -188,10 +188,10 @@ O projeto contém **10 módulos** e um total de **92 ferramentas curadas**. A li
 | Módulo | Itens | Resumo |
 | :--- | :---: | :--- |
 | [`base`](#base) | 4 | Utilitários essenciais de terminal (curl, git, gum, zsh + oh-my-zsh) |
-| [`dev`](#dev) | 23 | Compiladores, runtimes, contêineres, nuvem e ferramentas Kubernetes |
-| [`ai`](#ai) | 6 | Runtimes de LLMs locais e assistentes de engenharia com IA |
+| [`dev`](#dev) | 21 | Compiladores, runtimes, contêineres, nuvem e ferramentas Kubernetes |
+| [`ai`](#ai) | 9 | Runtimes de LLMs locais e assistentes de engenharia com IA |
 | [`tools_terminal`](#tools-terminal) | 15 | Utilitários modernos de CLI, multiplexadores e visualizadores |
-| [`tools_desktop`](#tools-desktop) | 13 | Aplicativos de produtividade, captura de tela, bancos de dados e sistema |
+| [`tools_desktop`](#tools-desktop) | 12 | Aplicativos de produtividade, captura de tela e sistema |
 | [`tools_ubuntu`](#tools-ubuntu) | 8 | Manutenção do sistema, gerenciadores de pacotes e firewall |
 | [`media`](#media) | 2 | Navegadores web |
 | [`fonts`](#fonts) | 6 | Fontes monoespaçadas para programação com ligaduras |
@@ -223,8 +223,6 @@ O projeto contém **10 módulos** e um total de **92 ferramentas curadas**. A li
 | **Go** | Linguagem compilada e concorrente do Google | [snapcraft.io/go](https://snapcraft.io/go) |
 | **Postman** | Plataforma para desenvolvimento e teste de APIs | [snapcraft.io/postman](https://snapcraft.io/postman) |
 | **VirtualBox** | Hipervisor open-source para virtualização de sistemas | [virtualbox.org](https://www.virtualbox.org) |
-| **Antigravity 2.0** | Plataforma de desenvolvimento agente-first do Google | [antigravity.google](https://antigravity.google) |
-| **Antigravity IDE** | IDE inteligente desenvolvida para agentes | [antigravity.google](https://antigravity.google) |
 | **Terraform** | Infraestrutura como código da HashiCorp | [developer.hashicorp.com](https://developer.hashicorp.com/terraform/install#linux) |
 | **Vagrant** | Gerenciamento de ambientes de desenvolvimento reproduzíveis | [developer.hashicorp.com](https://developer.hashicorp.com/vagrant/install) |
 | **GitHub CLI** | Ferramenta oficial de linha de comando do GitHub | [cli.github.com](https://cli.github.com) |
@@ -233,9 +231,9 @@ O projeto contém **10 módulos** e um total de **92 ferramentas curadas**. A li
 | **kubectl** | CLI oficial para controle de clusters Kubernetes | [kubernetes.io](https://kubernetes.io) |
 | **Helm** | Gerenciador de pacotes para Kubernetes | [helm.sh](https://helm.sh) |
 | **Minikube** | Cluster local de nó único do Kubernetes | [minikube.sigs.k8s.io](https://minikube.sigs.k8s.io) |
-| **Kiro CLI** | Linha de comando da plataforma Kiro | [kiro.dev/cli](https://kiro.dev/cli) |
 | **ShellCheck** | Linter de análise estática para scripts Bash e POSIX | [shellcheck.net](https://www.shellcheck.net) |
 | **BATS** | Framework de testes automatizados para Bash | [bats-core.readthedocs.io](https://bats-core.readthedocs.io) |
+| **DBeaver** | Gerenciador gráfico de bancos de dados universal | [dbeaver.io](https://dbeaver.io) |
 
 ### AI
 
@@ -247,6 +245,9 @@ O projeto contém **10 módulos** e um total de **92 ferramentas curadas**. A li
 | **Antigravity CLI** | CLI agente-first do ecossistema Google | [antigravity.google](https://antigravity.google) |
 | **Claude Code** | Agente de codificação no terminal da Anthropic | [code.claude.com](https://code.claude.com) |
 | **GitHub Copilot CLI** | Assistente de linha de comando com inteligência artificial | [github.com/features/copilot/cli](https://github.com/features/copilot/cli) |
+| **Antigravity 2.0** | Plataforma de desenvolvimento agente-first do Google | [antigravity.google](https://antigravity.google) |
+| **Antigravity IDE** | IDE inteligente desenvolvida para agentes | [antigravity.google](https://antigravity.google) |
+| **Kiro CLI** | Linha de comando da plataforma Kiro | [kiro.dev/cli](https://kiro.dev/cli) |
 
 ### Tools Terminal
 
@@ -280,11 +281,10 @@ O projeto contém **10 módulos** e um total de **92 ferramentas curadas**. A li
 | **Wave Terminal** | Terminal com renderização de componentes gráficos | [waveterm.dev](https://www.waveterm.dev) |
 | **Warp Terminal** | Terminal moderno escrito em Rust com IA integrada | [warp.dev](https://www.warp.dev) |
 | **Draw.io** | Criação de diagramas, fluxogramas e arquitetura | [drawio.com](https://www.drawio.com) |
-| **DBeaver** | Gerenciador gráfico de bancos de dados universal | [dbeaver.io](https://dbeaver.io) |
 | **Stacer** | Otimizador de sistema operacional e monitor de hardware | [github.com/oguzhaninan/Stacer](https://github.com/oguzhaninan/Stacer) |
 | **BleachBit** | Limpeza de arquivos temporários, logs e lixo do sistema | [bleachbit.org](https://www.bleachbit.org) |
 | **Timeshift** | Criação e restauração de snapshots incrementais do sistema | [github.com/linuxmint/timeshift](https://github.com/linuxmint/timeshift) |
-| **Moji** | Seletor de emojis moderno e leve para desktop Linux | [github.com/alexishida/Moji](https://github.com/alexishida/Moji) |
+| **Moji** | Editor de Markdown leve para abrir, ler, editar e exportar arquivos `.md` | [alexishida.com/moji](https://alexishida.com/moji/) |
 
 ### Tools Ubuntu
 
@@ -339,7 +339,7 @@ O projeto contém **10 módulos** e um total de **92 ferramentas curadas**. A li
 | **Nest.js** | CLI oficial para desenvolvimento com o framework Nest.js | [nestjs.com](https://nestjs.com) |
 | **npm-check-updates** | Atualização automática de dependências no package.json | [github.com/raineorshine/npm-check-updates](https://github.com/raineorshine/npm-check-updates) |
 | **live-server** | Servidor HTTP de desenvolvimento local com recarregamento ao vivo | [github.com/tapio/live-server](https://github.com/tapio/live-server) |
-| **9Router** | Utilitário rápido de roteamento no terminal | [github.com/kbrgl/9router](https://github.com/kbrgl/9router) |
+| **9Router** | Roteador de IA local com dashboard web | [github.com/decolua/9router](https://github.com/decolua/9router) |
 | **OpenSpec** | Gerenciador de mudanças com especificações guiadas para IA | [openspec.dev](https://openspec.dev) |
 
 ---

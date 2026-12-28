@@ -16,8 +16,30 @@ install_espanso() {
     "Substitui atalhos por texto completo: :email → user@gmail.com" \
     "Match triggers, scripts embutidos, pacotes pré-definidos da comunidade" \
     "Uso: digitar :trigger expande automaticamente"
-  ensure_snap
-  sudo snap install espanso --classic
+  local variant="x11"
+  if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] || { [ -z "${XDG_SESSION_TYPE:-}" ] && [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+    variant="wayland"
+  fi
+  local url="https://github.com/espanso/espanso/releases/latest/download/espanso-debian-${variant}-amd64.deb"
+  pushd /tmp > /dev/null || return 1
+  if ! wget -q -O espanso.deb "$url"; then
+    log_error "Falha ao baixar Espanso"
+    popd > /dev/null || return 1
+    return 1
+  fi
+  if ! install_deb ./espanso.deb; then
+    log_error "Falha ao instalar Espanso"
+    rm -f espanso.deb
+    popd > /dev/null || return 1
+    return 1
+  fi
+  rm -f espanso.deb
+  popd > /dev/null || return 1
+  if [ "$variant" = "wayland" ]; then
+    sudo setcap "cap_dac_override+p" "$(command -v espanso)"
+  fi
+  espanso service register
+  espanso start
   log_success "Espanso instalado"
 }
 
@@ -112,7 +134,7 @@ install_warpreminal() {
   fi
 
   pushd /tmp > /dev/null || return 1
-  local page_url="https://app.warp.dev/download?package=deb"
+  local page_url="https://app.warp.dev/get_warp?package=deb"
   local url
   url=$(curl -sI "$page_url" | grep -i "location:" | awk '{print $2}' | tr -d '\r')
   if [ -z "$url" ]; then
@@ -146,18 +168,6 @@ install_drawio() {
   log_success "Draw.io ${tag#v} instalado"
 }
 
-install_dbeaver() {
-  # https://snapcraft.io/dbeaver-ce
-  print_header "DBeaver" "Gerenciador de bancos de dados universal"
-  print_details "https://dbeaver.io" \
-    "Conecta em MySQL, PostgreSQL, SQLite, Oracle, SQL Server, etc" \
-    "Editor SQL com autocomplete, visualizador de schema, exportação" \
-    "Uso: dbeaver-ce (ou DBeaver no menu)"
-  ensure_snap
-  sudo snap install dbeaver-ce --classic
-  log_success "DBeaver instalado"
-}
-
 install_stacer() {
   # https://github.com/oguzhaninan/Stacer
   print_header "Stacer" "Otimizador e monitor do sistema"
@@ -176,7 +186,29 @@ install_bleachbit() {
     "Limpa cache do navegador, APT, logs, lixeira e temporários" \
     "Modo seco (preview) antes de deletar, regras customizáveis" \
     "Uso: bleachbit --clean system.cache system.tmp"
-  sudo apt install -y bleachbit
+  local osv page url
+  osv=$(. /etc/os-release && echo "${VERSION_ID//./}")
+  page=$(curl -fsSL https://www.bleachbit.org/download/linux 2>/dev/null || true)
+  url=$(printf '%s\n' "$page" | grep -oE 'https://download\.bleachbit\.org/get/bleachbit_[^"]*_all_ubuntu'"$osv"'\.deb' | head -n1)
+  if [ -n "$url" ]; then
+    log_info "↪ Baixando: $url"
+    pushd /tmp > /dev/null || return 1
+    if wget -q -O bleachbit.deb "$url" && install_deb ./bleachbit.deb; then
+      rm -f bleachbit.deb
+      popd > /dev/null || return 1
+      log_success "BleachBit instalado"
+      return 0
+    fi
+    rm -f bleachbit.deb
+    popd > /dev/null || return 1
+    log_error "Falha ao instalar o .deb oficial do BleachBit; usando o repositório Ubuntu"
+  else
+    log_info "Pacote .deb oficial do BleachBit não encontrado para Ubuntu ${osv}; usando o repositório Ubuntu"
+  fi
+  if ! sudo apt install -y bleachbit; then
+    log_error "Falha ao instalar BleachBit"
+    return 1
+  fi
   log_success "BleachBit instalado"
 }
 
@@ -193,11 +225,11 @@ install_timeshift() {
 
 install_moji() {
   # https://github.com/alexishida/Moji
-  print_header "Moji" "Seletor de emojis moderno e leve"
-  print_details "https://github.com/alexishida/Moji" \
-    "Seletor de emojis para desktop Linux com busca rápida" \
-    "Interface minimalista e atalho de ativação personalizável" \
-    "Uso: moji (ou atalho de teclado configurado)"
+  print_header "Moji" "Editor de Markdown leve para desktop"
+  print_details "https://alexishida.com/moji/" \
+    "Abre, lê, edita e exporta arquivos Markdown" \
+    "Preview de Markdown com shortcodes de emoji" \
+    "Uso: moji arquivo.md"
 
   if command -v moji &>/dev/null; then
     log_info "Moji já instalado"

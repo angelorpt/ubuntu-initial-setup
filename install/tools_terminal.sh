@@ -37,7 +37,7 @@ install_fd() {
   print_details "https://github.com/sharkdp/fd" \
     "Localiza arquivos por nome com regex, mais rápido que find" \
     "Respeita .gitignore, cores na saída, busca inteligente" \
-    "Uso: fd '.txt$', fd -e md"
+    "Uso: fdfind '.txt$', fdfind -e md"
   sudo apt install -y fd-find
   log_success "fd instalado: $(fdfind --version 2>&1 | head -1)"
 }
@@ -71,7 +71,46 @@ install_eza() {
     "Listagem de arquivos com cores, ícones, permissões e git" \
     "Exibe árvore (--tree), extended attributes, links simbólicos" \
     "Uso: eza -la, eza --tree, eza --icons"
-  sudo apt install -y eza
+  if sudo apt install -y eza; then
+    log_info "eza instalado via apt"
+    log_success "eza instalado: $(eza --version 2>&1 | head -1)"
+    return 0
+  fi
+
+  log_info "eza indisponível via apt; usando tarball oficial do GitHub"
+  pushd /tmp > /dev/null || return 1
+  local url="https://github.com/eza-community/eza/releases/latest/download/eza_x86_64-unknown-linux-gnu.tar.gz"
+  local extract_dir="eza_extract_$$"
+  if ! wget -q -O eza.tar.gz "$url"; then
+    log_error "Falha ao baixar o eza"
+    rm -f eza.tar.gz
+    popd > /dev/null
+    return 1
+  fi
+  mkdir -p "$extract_dir"
+  if ! tar -xzf eza.tar.gz -C "$extract_dir"; then
+    log_error "Falha ao extrair o eza"
+    rm -rf "$extract_dir" eza.tar.gz
+    popd > /dev/null
+    return 1
+  fi
+  local eza_bin
+  eza_bin=$(find "$extract_dir" -type f -name eza -print -quit)
+  if [ -z "$eza_bin" ]; then
+    log_error "Binário eza não encontrado no tarball"
+    rm -rf "$extract_dir" eza.tar.gz
+    popd > /dev/null
+    return 1
+  fi
+  if ! sudo install -m 0755 "$eza_bin" /usr/local/bin/eza; then
+    log_error "Falha ao instalar eza em /usr/local/bin"
+    rm -rf "$extract_dir" eza.tar.gz
+    popd > /dev/null
+    return 1
+  fi
+  rm -rf "$extract_dir" eza.tar.gz
+  popd > /dev/null
+  log_info "eza instalado via tarball oficial do GitHub em /usr/local/bin"
   log_success "eza instalado: $(eza --version 2>&1 | head -1)"
 }
 

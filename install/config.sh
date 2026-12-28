@@ -22,10 +22,10 @@ install_gogh() {
   print_details "https://github.com/Gogh-Co/Gogh" \
     "Centenas de temas de cores para GNOME Terminal" \
     "Instalação interativa com preview visual dos temas" \
-    "Uso: bash -c \"\$(wget -qO- https://git.io/vQgMr)\""
+    "Uso: bash -c \"\$(wget -qO- https://gogh.website/gogh)\""
   sudo apt install -y dconf-cli uuid-runtime
   export TERMINAL=gnome-terminal
-  bash -c "$(wget -qO- https://git.io/vQgMr)" 2>/dev/null || true
+  bash -c "$(wget -qO- https://gogh.website/gogh)" 2>/dev/null || true
   log_success "Gogh instalado"
 }
 

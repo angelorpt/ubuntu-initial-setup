@@ -30,8 +30,6 @@ _ITEMS_DEV=(
   "install_go|Go|Go programming language|Linguagem compilada do Google"
   "install_postman|Postman|API development platform|Plataforma de API para desenvolvimento"
   "install_virtualbox|VirtualBox|Open-source hypervisor|Hipervisor de virtualização"
-  "install_antigravity2|Antigravity 2.0|Agent-first developer platform|Plataforma agente-first do Google"
-  "install_antigravity_ide|Antigravity IDE|Agent-first IDE|IDE agente-first do Google"
   "install_terraform|Terraform|Infrastructure as Code by HashiCorp|Infraestrutura como código"
   "install_vagrant|Vagrant|Reproducible development environments|Ambientes de desenvolvimento reproduzíveis"
   "install_github_cli|GitHub CLI|Official GitHub command-line tool|CLI oficial do GitHub"
@@ -40,9 +38,9 @@ _ITEMS_DEV=(
   "install_kubectl|kubectl|Official Kubernetes CLI tool|CLI oficial do Kubernetes"
   "install_helm|Helm|Kubernetes package manager|Gerenciador de pacotes Kubernetes"
   "install_minikube|Minikube|Local single-node Kubernetes cluster|Kubernetes single-node local"
-  "install_kiro_cli|Kiro CLI|Official CLI for the Kiro platform|CLI da plataforma Kiro"
   "install_shellcheck|ShellCheck|Static analysis linter for shell scripts|Análise estática para scripts shell"
   "install_bats|BATS|Automated Bash Testing System|Testes automatizados para Bash"
+  "install_dbeaver|DBeaver|Universal database manager|Gerenciador de bancos de dados"
 )
 
 _ITEMS_AI=(
@@ -52,6 +50,9 @@ _ITEMS_AI=(
   "install_antigravity_cli|Antigravity CLI|Google agent-first command line interface|CLI agente-first do Google"
   "install_claude_code|Claude Code|Anthropic terminal coding agent|Assistente de codificação da Anthropic"
   "install_github_copilot_cli|GitHub Copilot CLI|GitHub AI assistant for terminals|Assistente de CLI com IA do GitHub"
+  "install_antigravity2|Antigravity 2.0|Agent-first developer platform|Plataforma agente-first do Google"
+  "install_antigravity_ide|Antigravity IDE|Agent-first IDE|IDE agente-first do Google"
+  "install_kiro_cli|Kiro CLI|Official CLI for the Kiro platform|CLI da plataforma Kiro"
 )
 
 _ITEMS_TOOLS_TERMINAL=(
@@ -81,11 +82,10 @@ _ITEMS_TOOLS_DESKTOP=(
   "install_waveterm|Wave Terminal|Terminal with inline UI rendering|Terminal com widgets integrados"
   "install_warpreminal|Warp Terminal|Modern terminal with AI integration|Terminal com IA integrada"
   "install_drawio|Draw.io|Diagramming and flowchart editor|Editor de diagramas e fluxogramas"
-  "install_dbeaver|DBeaver|Universal database manager|Gerenciador de bancos de dados"
   "install_stacer|Stacer|Linux system optimizer and monitor|Otimizador e monitor do sistema"
   "install_bleachbit|BleachBit|Disk space cleaner and privacy manager|Limpeza de cache e lixo do sistema"
   "install_timeshift|Timeshift|Incremental system restore snapshots|Backup incremental com snapshots"
-  "install_moji|Moji|Modern and lightweight emoji picker|Seletor de emojis moderno e leve"
+  "install_moji|Moji|Lightweight Markdown editor|Editor de Markdown leve"
 )
 
 _ITEMS_TOOLS_UBUNTU=(
@@ -130,7 +130,7 @@ _ITEMS_NPM_GLOBALS=(
   "install_nestjs|Nest.js|Progressive Node.js framework CLI|Framework Node.js progressivo"
   "install_npm_check_updates|npm-check-updates|Upgrade package.json dependencies|Atualizar dependências do package.json"
   "install_live_server|live-server|Development HTTP server with reload|Servidor com live reload"
-  "install_9router|9Router|Command-line router utility|Roteador CLI"
+  "install_9router|9Router|Local AI router with dashboard|Roteador de IA local com dashboard"
   "install_openspec|OpenSpec|Spec-driven change manager for AI|Gerenciador de mudanças para projetos de IA"
 )
 
@@ -152,7 +152,7 @@ declare -gA MODULE_DESCRIPTIONS_EN=(
   [DEV]="Developer compilers, runtimes, containers and cloud tools"
   [AI]="Artificial Intelligence & LLMs (ollama, opencode, copilot)"
   [TOOLS_TERMINAL]="Terminal utilities and multiplexers (htop, tmux, fzf, vim)"
-  [TOOLS_DESKTOP]="Desktop GUI applications (Flameshot, DBeaver, Stacer)"
+  [TOOLS_DESKTOP]="Desktop GUI applications (Flameshot, Stacer)"
   [TOOLS_UBUNTU]="System maintenance & security (Nala, UFW, neofetch)"
   [MEDIA]="Web browsers (Chrome, Brave)"
   [FONTS]="Developer monospace fonts (Fira Code, JetBrains Mono)"
@@ -165,7 +165,7 @@ declare -gA MODULE_DESCRIPTIONS_PT=(
   [DEV]="Ferramentas de desenvolvimento"
   [AI]="Inteligência Artificial (ollama, opencode)"
   [TOOLS_TERMINAL]="Ferramentas de terminal (htop, tmux, fzf, vim)"
-  [TOOLS_DESKTOP]="Aplicativos gráficos (Flameshot, DBeaver, Stacer)"
+  [TOOLS_DESKTOP]="Aplicativos gráficos (Flameshot, Stacer)"
   [TOOLS_UBUNTU]="Manutenção do sistema (Nala, UFW, neofetch)"
   [MEDIA]="Navegadores (Chrome, Brave)"
   [FONTS]="Fontes para programação (Fira Code)"
@@ -305,7 +305,7 @@ catalog_item_is_gui() {
     return 0
   fi
   case "$func" in
-    install_vscode|install_postman|install_virtualbox|install_antigravity_ide|install_antigravity2|install_gogh)
+    install_vscode|install_postman|install_virtualbox|install_antigravity_ide|install_antigravity2|install_dbeaver|install_gogh)
       return 0
       ;;
     *)

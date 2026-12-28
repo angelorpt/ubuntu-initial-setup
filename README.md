@@ -188,10 +188,10 @@ The suite contains **10 modules** providing **92 curated tools**. All metadata i
 | Module | Items | Summary |
 | :--- | :---: | :--- |
 | [`base`](#base) | 4 | Essential CLI foundations (curl, git, gum, zsh + oh-my-zsh) |
-| [`dev`](#dev) | 23 | Compilers, runtimes, containers, cloud & k8s tooling |
-| [`ai`](#ai) | 6 | Local LLM runtimes and AI engineering terminal assistants |
+| [`dev`](#dev) | 21 | Compilers, runtimes, containers, cloud & k8s tooling |
+| [`ai`](#ai) | 9 | Local LLM runtimes and AI engineering terminal assistants |
 | [`tools_terminal`](#tools-terminal) | 15 | Modern CLI utilities, multiplexers, and file viewers |
-| [`tools_desktop`](#tools-desktop) | 13 | Productivity, screen capture, GUI DB managers & system tools |
+| [`tools_desktop`](#tools-desktop) | 12 | Productivity, screen capture & system tools |
 | [`tools_ubuntu`](#tools-ubuntu) | 8 | System maintenance, package managers, and security |
 | [`media`](#media) | 2 | Web browsers |
 | [`fonts`](#fonts) | 6 | Developer monospace fonts with programming ligatures |
@@ -223,8 +223,6 @@ The suite contains **10 modules** providing **92 curated tools**. All metadata i
 | **Go** | Go programming language | [snapcraft.io/go](https://snapcraft.io/go) |
 | **Postman** | API development platform | [snapcraft.io/postman](https://snapcraft.io/postman) |
 | **VirtualBox** | Open-source hypervisor | [virtualbox.org](https://www.virtualbox.org) |
-| **Antigravity 2.0** | Agent-first developer platform | [antigravity.google](https://antigravity.google) |
-| **Antigravity IDE** | Agent-first IDE | [antigravity.google](https://antigravity.google) |
 | **Terraform** | Infrastructure as Code | [developer.hashicorp.com](https://developer.hashicorp.com/terraform/install#linux) |
 | **Vagrant** | Reproducible development environments | [developer.hashicorp.com](https://developer.hashicorp.com/vagrant/install) |
 | **GitHub CLI** | Official GitHub command line tool | [cli.github.com](https://cli.github.com) |
@@ -233,9 +231,9 @@ The suite contains **10 modules** providing **92 curated tools**. All metadata i
 | **kubectl** | Kubernetes CLI tool | [kubernetes.io](https://kubernetes.io) |
 | **Helm** | Kubernetes package manager | [helm.sh](https://helm.sh) |
 | **Minikube** | Local single-node Kubernetes cluster | [minikube.sigs.k8s.io](https://minikube.sigs.k8s.io) |
-| **Kiro CLI** | Official CLI for the Kiro platform | [kiro.dev/cli](https://kiro.dev/cli) |
 | **ShellCheck** | Static analysis linter for shell scripts | [shellcheck.net](https://www.shellcheck.net) |
 | **BATS** | Automated Bash Automated Testing System | [bats-core.readthedocs.io](https://bats-core.readthedocs.io) |
+| **DBeaver** | Universal multi-platform database manager | [dbeaver.io](https://dbeaver.io) |
 
 ### AI
 
@@ -247,6 +245,9 @@ The suite contains **10 modules** providing **92 curated tools**. All metadata i
 | **Antigravity CLI** | Google agent-first command line interface | [antigravity.google](https://antigravity.google) |
 | **Claude Code** | Anthropic terminal coding agent | [code.claude.com](https://code.claude.com) |
 | **GitHub Copilot CLI** | GitHub AI assistant for command-line terminals | [github.com/features/copilot/cli](https://github.com/features/copilot/cli) |
+| **Antigravity 2.0** | Agent-first developer platform | [antigravity.google](https://antigravity.google) |
+| **Antigravity IDE** | Agent-first IDE | [antigravity.google](https://antigravity.google) |
+| **Kiro CLI** | Official CLI for the Kiro platform | [kiro.dev/cli](https://kiro.dev/cli) |
 
 ### Tools Terminal
 
@@ -280,11 +281,10 @@ The suite contains **10 modules** providing **92 curated tools**. All metadata i
 | **Wave Terminal** | Modern terminal with inline UI rendering | [waveterm.dev](https://www.waveterm.dev) |
 | **Warp Terminal** | Rust-based modern terminal with AI integration | [warp.dev](https://www.warp.dev) |
 | **Draw.io** | Diagramming and flowchart tool | [drawio.com](https://www.drawio.com) |
-| **DBeaver** | Universal multi-platform database manager | [dbeaver.io](https://dbeaver.io) |
 | **Stacer** | Linux system optimizer and hardware monitor | [github.com/oguzhaninan/Stacer](https://github.com/oguzhaninan/Stacer) |
 | **BleachBit** | Disk space cleaner and cache privacy manager | [bleachbit.org](https://www.bleachbit.org) |
 | **Timeshift** | System restore tool with incremental snapshots | [github.com/linuxmint/timeshift](https://github.com/linuxmint/timeshift) |
-| **Moji** | Modern and lightweight emoji picker | [github.com/alexishida/Moji](https://github.com/alexishida/Moji) |
+| **Moji** | Lightweight Markdown editor to open, read, edit and export `.md` files | [alexishida.com/moji](https://alexishida.com/moji/) |
 
 ### Tools Ubuntu
 
@@ -339,7 +339,7 @@ The suite contains **10 modules** providing **92 curated tools**. All metadata i
 | **Nest.js** | Progressive Node.js framework CLI | [nestjs.com](https://nestjs.com) |
 | **npm-check-updates** | Upgrades package.json dependencies | [github.com/raineorshine/npm-check-updates](https://github.com/raineorshine/npm-check-updates) |
 | **live-server** | Development HTTP server with live reloading | [github.com/tapio/live-server](https://github.com/tapio/live-server) |
-| **9Router** | Fast command-line routing utility | [github.com/kbrgl/9router](https://github.com/kbrgl/9router) |
+| **9Router** | Local AI router with web dashboard | [github.com/decolua/9router](https://github.com/decolua/9router) |
 | **OpenSpec** | Spec-driven change manager for AI workflows | [openspec.dev](https://openspec.dev) |
 
 ---

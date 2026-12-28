@@ -16,7 +16,7 @@ install_docker() {
     "Contêineres leves e portáteis para rodar aplicações isoladas" \
     "Inclui Docker Engine, containerd e Docker Compose plugin" \
     "Uso: docker run nginx, docker compose up"
-  for pkg in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc; do
+  for pkg in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc docker-buildx; do
     sudo apt-get remove -y "$pkg" 2>/dev/null || true
   done
   sudo apt-get update
@@ -24,11 +24,19 @@ install_docker() {
   sudo install -m 0755 -d /etc/apt/keyrings
   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
   sudo chmod a+r /etc/apt/keyrings/docker.asc
-  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+  sudo rm -f /etc/apt/sources.list.d/docker.list
+  sudo tee /etc/apt/sources.list.d/docker.sources > /dev/null <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
   sudo apt-get update
   sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
   sudo groupadd docker 2>/dev/null || true
-  sudo usermod -aG docker "$USER"
+  sudo usermod -aG docker "${USER:-$(id -un)}"
   log_success "Docker instalado"
 }
 
@@ -119,156 +127,6 @@ install_virtualbox() {
   rm -f virtualbox.deb
   popd > /dev/null || return 1
   log_success "VirtualBox ${version} instalado"
-}
-
-install_antigravity2() {
-  # https://storage.googleapis.com/antigravity-public/antigravity-hub/2.4.2-6711062033203200/linux-x64/Antigravity.tar.gz
-  print_header "Antigravity 2.0" "Plataforma de desenvolvimento agente-first do Google"
-  print_details "https://antigravity.google/download" \
-    "Antigravity Hub: interface visual central para seu workspace agente-first" \
-    "Integração com ferramentas do Google (Gemini, Cloud, IDEs)" \
-    "Uso: Antigravity para gerenciar agentes e fluxos de trabalho"
-
-  log_info "Limpando instalações anteriores de Antigravity..."
-  sudo rm -f /usr/local/bin/antigravity || true
-  sudo rm -rf /opt/antigravity || true
-
-  pushd /tmp > /dev/null || return 1
-  local url
-  url=$(curl -s https://antigravity.google/download | grep -oP 'https://storage\.googleapis\.com/antigravity-public/antigravity-hub/[^"]*/linux-x64/Antigravity\.tar\.gz' | head -1)
-  if [ -z "$url" ]; then
-    log_error "Não foi possível obter URL do Antigravity 2.0"
-    popd > /dev/null
-    return 1
-  fi
-
-  log_info "Baixando Antigravity 2.0..."
-  if ! wget -q -O antigravity.tar.gz "$url"; then
-    log_error "Falha ao baixar o Antigravity 2.0"
-    popd > /dev/null
-    return 1
-  fi
-
-  log_info "Extraindo Antigravity 2.0..."
-  local extract_dir
-  extract_dir="antigravity_extract_$$"
-  mkdir -p "$extract_dir"
-  if ! tar -xzf antigravity.tar.gz -C "$extract_dir"; then
-    log_error "Falha ao extrair o Antigravity 2.0"
-    rm -rf "$extract_dir" antigravity.tar.gz
-    popd > /dev/null
-    return 1
-  fi
-
-  local extracted_folder
-  extracted_folder=$(find "$extract_dir" -mindepth 1 -maxdepth 1 -type d | head -1)
-  if [ -z "$extracted_folder" ]; then
-    log_error "Pasta extraída do Antigravity 2.0 não encontrada"
-    rm -rf "$extract_dir" antigravity.tar.gz
-    popd > /dev/null
-    return 1
-  fi
-
-  log_info "Instalando Antigravity 2.0 em /opt/antigravity..."
-  if ! sudo mv "$extracted_folder" /opt/antigravity; then
-    log_error "Falha ao mover Antigravity 2.0 para /opt/antigravity"
-    rm -rf "$extract_dir" antigravity.tar.gz
-    popd > /dev/null
-    return 1
-  fi
-
-  rm -rf "$extract_dir" antigravity.tar.gz
-  popd > /dev/null || return 1
-
-  log_info "Criando link simbólico para Antigravity..."
-  if ! sudo ln -sf /opt/antigravity/antigravity /usr/local/bin/antigravity; then
-    log_error "Falha ao criar link simbólico /usr/local/bin/antigravity"
-    return 1
-  fi
-
-  log_success "Antigravity 2.0 instalado"
-}
-
-install_antigravity_ide() {
-  # https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/2.1.1-6123990880747520/linux-x64/Antigravity%20IDE.tar.gz
-  print_header "Antigravity IDE" "IDE para desenvolvimento agente-first"
-  print_details "https://antigravity.google/download" \
-    "Ambiente de desenvolvimento integrado com suporte nativo a agentes" \
-    "Baseado no VS Code com extensões exclusivas Antigravity" \
-    "Uso: Antigravity IDE para codificar com assistência de IA integrada"
-
-  log_info "Limpando instalações anteriores do Antigravity IDE..."
-  sudo rm -f /usr/local/bin/antigravity-ide || true
-  sudo rm -rf /opt/antigravity-ide || true
-
-  pushd /tmp > /dev/null || return 1
-  local url
-  url=$(curl -s https://antigravity.google/download | grep -oP 'https://edgedl\.me\.gvt1\.com/edgedl/release2/[^"]*/linux-x64/Antigravity%20IDE\.tar\.gz' | head -1)
-  if [ -z "$url" ]; then
-    log_error "Não foi possível obter URL do Antigravity IDE"
-    popd > /dev/null
-    return 1
-  fi
-
-  log_info "Baixando Antigravity IDE..."
-  if ! wget -q -O antigravity-ide.tar.gz "$url"; then
-    log_error "Falha ao baixar o Antigravity IDE"
-    popd > /dev/null
-    return 1
-  fi
-
-  log_info "Extraindo Antigravity IDE..."
-  local extract_dir
-  extract_dir="antigravity_ide_extract_$$"
-  mkdir -p "$extract_dir"
-  if ! tar -xzf antigravity-ide.tar.gz -C "$extract_dir"; then
-    log_error "Falha ao extrair o Antigravity IDE"
-    rm -rf "$extract_dir" antigravity-ide.tar.gz
-    popd > /dev/null
-    return 1
-  fi
-
-  local extracted_folder
-  extracted_folder=$(find "$extract_dir" -mindepth 1 -maxdepth 1 -type d | head -1)
-  if [ -z "$extracted_folder" ]; then
-    log_error "Pasta extraída do Antigravity IDE não encontrada"
-    rm -rf "$extract_dir" antigravity-ide.tar.gz
-    popd > /dev/null
-    return 1
-  fi
-
-  log_info "Instalando Antigravity IDE em /opt/antigravity-ide..."
-  if ! sudo mv "$extracted_folder" /opt/antigravity-ide; then
-    log_error "Falha ao mover Antigravity IDE para /opt/antigravity-ide"
-    rm -rf "$extract_dir" antigravity-ide.tar.gz
-    popd > /dev/null
-    return 1
-  fi
-
-  rm -rf "$extract_dir" antigravity-ide.tar.gz
-  popd > /dev/null || return 1
-
-  log_info "Criando link simbólico para Antigravity IDE..."
-  local ide_bin=""
-  if [ -f "/opt/antigravity-ide/bin/antigravity-ide" ]; then
-    ide_bin="/opt/antigravity-ide/bin/antigravity-ide"
-  elif [ -f "/opt/antigravity-ide/antigravity-ide" ]; then
-    ide_bin="/opt/antigravity-ide/antigravity-ide"
-  else
-    ide_bin=$(find /opt/antigravity-ide -type f -name "antigravity-ide" | head -1)
-  fi
-
-  if [ -z "$ide_bin" ]; then
-    log_error "Executável antigravity-ide não encontrado em /opt/antigravity-ide"
-    return 1
-  fi
-
-  if ! sudo ln -sf "$ide_bin" /usr/local/bin/antigravity-ide; then
-    log_error "Falha ao criar link simbólico /usr/local/bin/antigravity-ide"
-    return 1
-  fi
-
-  log_success "Antigravity IDE instalado"
 }
 
 install_terraform() {
@@ -387,7 +245,7 @@ install_helm() {
     "Empacota, versiona e deploya aplicações Kubernetes como Charts" \
     "Repositórios públicos (Artifact Hub), templates Go, rollbacks" \
     "Uso: helm install nome chart, helm upgrade repo/chart"
-  curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+  curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
   log_success "Helm instalado: $(helm version 2>&1 | head -1)"
 }
 
@@ -399,21 +257,10 @@ install_minikube() {
     "Ideal para desenvolvimento, aprendizado e testes offline" \
     "Uso: minikube start, minikube dashboard, minikube stop"
   pushd /tmp > /dev/null || return 1
-  curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
-  sudo install minikube-linux-amd64 /usr/local/bin/minikube
+  curl -LO https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64
+  sudo install minikube-linux-amd64 /usr/local/bin/minikube && rm minikube-linux-amd64
   popd > /dev/null || return 1
   log_success "Minikube instalado: $(minikube version 2>&1 | head -1)"
-}
-
-install_kiro_cli() {
-  # https://kiro.dev/cli/
-  print_header "Kiro CLI" "CLI da plataforma Kiro"
-  print_details "https://kiro.dev/cli" \
-    "Interface de linha de comando para a plataforma de deploy Kiro" \
-    "Deploy rápido de aplicações com um único comando" \
-    "Uso: kiro deploy, kiro logs, kiro status"
-  curl -fsSL https://cli.kiro.dev/install | bash
-  log_success "Kiro CLI instalado"
 }
 
 install_shellcheck() {
@@ -436,6 +283,18 @@ install_bats() {
     "Uso: bats tests/"
   sudo apt install -y bats
   log_success "BATS instalado: $(bats --version 2>&1)"
+}
+
+install_dbeaver() {
+  # https://snapcraft.io/dbeaver-ce
+  print_header "DBeaver" "Gerenciador de bancos de dados universal"
+  print_details "https://dbeaver.io" \
+    "Conecta em MySQL, PostgreSQL, SQLite, Oracle, SQL Server, etc" \
+    "Editor SQL com autocomplete, visualizador de schema, exportação" \
+    "Uso: dbeaver-ce (ou DBeaver no menu)"
+  ensure_snap
+  sudo snap install dbeaver-ce --classic
+  log_success "DBeaver instalado"
 }
 
 _run_dev_total=$(catalog_module_total DEV)
