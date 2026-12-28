@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/platform-Ubuntu%2022.04%20%7C%2024.04-E95420.svg?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu">
   <img src="https://img.shields.io/badge/bash-5.0+-4EAA25.svg?style=for-the-badge&logo=gnubash&logoColor=white" alt="Bash">
   <img src="https://img.shields.io/badge/tests-BATS%20%2B%20ShellCheck-brightgreen.svg?style=for-the-badge" alt="Tests">
+  <a href="https://github.com/angelorpt/ubuntu-initial-setup/releases/latest"><img src="https://img.shields.io/github/v/release/angelorpt/ubuntu-initial-setup?style=for-the-badge&color=blue" alt="Latest release"></a>
 </p>
 
 <p align="center">
@@ -43,6 +44,7 @@ Modular, resilient, and interactive shell suite designed to automate workstation
   - [NPM Globals](#npm-globals)
 - [Architecture & Design](#architecture--design)
 - [Testing & Quality](#testing--quality)
+- [Releases](#releases)
 - [Directory Structure](#directory-structure)
 - [Extending the Catalog](#extending-the-catalog)
 - [License](#license)
@@ -409,7 +411,19 @@ bash tests/lint.sh
 bats tests/lib/
 ```
 
-Continuous integration runs these tests on every pull request to guarantee zero regressions.
+Continuous integration runs these tests on every push and pull request targeting `main` or `develop`.
+
+---
+
+## Releases
+
+Releases are published from `main` through the **Release** workflow (`Actions` → `Release` → `Run workflow`):
+
+- `bump`: `patch`, `minor`, or `major` applied to the latest stable SemVer tag (base `v0.0.0`)
+- `prerelease`: creates the next release candidate tag (`vX.Y.Z-rc.N`)
+- `dry_run`: default `true`; when enabled, computes the tag and prints the generated release notes without creating a tag or GitHub Release
+
+The pipeline runs the full test suite first, generates categorized notes and `CHANGELOG.md` from Conventional Commits with `git-cliff`, creates an annotated tag, and attaches the versioned source tarball, its SHA-256 checksum, and `CHANGELOG.md` to the GitHub Release.
 
 ---
 
@@ -417,6 +431,10 @@ Continuous integration runs these tests on every pull request to guarantee zero 
 
 ```text
 ubuntu-initial-setup/
+├── .github/workflows/
+│   ├── test.yml            # CI test workflow (reusable)
+│   └── release.yml         # Manual release workflow (workflow_dispatch)
+├── cliff.toml              # git-cliff changelog and release notes config
 ├── bootstrap.sh            # Remote curl-pipe-bash bootstrap script
 ├── install.sh              # Central CLI and Whiptail orchestrator
 ├── install/                # Installation logic per category

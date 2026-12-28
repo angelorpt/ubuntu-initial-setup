@@ -1,0 +1,149 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: SemVer bump applied to the latest stable tag
+        type: choice
+        required: true
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+      prerelease:
+        description: Create the next release candidate tag (vX.Y.Z-rc.N)
+        type: boolean
+        required: false
+        default: false
+      dry_run:
+        description: Compute tag and changelog without publishing
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch tags
+        run: git fetch --tags --force
+
+      - name: Validate branch
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Releases must be dispatched from main (got ${GITHUB_REF})." >&2
+            exit 1
+          fi
+
+      - name: Resolve release tag
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          latest_stable="$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)"
+          base="${latest_stable#v}"
+          base="${base:-0.0.0}"
+          IFS=. read -r major minor patch <<< "$base"
+          case "$BUMP" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+            *) echo "Unsupported bump: ${BUMP}" >&2; exit 1 ;;
+          esac
+          tag="v${major}.${minor}.${patch}"
+          if [ "$PRERELEASE" = "true" ]; then
+            last_rc="$(git tag -l "${tag}-rc.*" | sed -E "s/^${tag}-rc\.([0-9]+)$/\1/" | sort -n | tail -n1 || true)"
+            rc=$(( ${last_rc:-0} + 1 ))
+            tag="${tag}-rc.${rc}"
+          fi
+          if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            echo "Tag already exists: ${tag}" >&2
+            exit 1
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Next tag: ${tag}"
+
+      - name: Install git-cliff
+        env:
+          GIT_CLIFF_VERSION: 2.14.2
+          GIT_CLIFF_SHA512: 26d1f7c8ea2400f2ccb0b2e7f321635f600b583bf4cd1f7afaa5e8c24068ad1088a2504e0a4d9f4333d4bb20a80329327d9462634343ee3af91e1a7fbdc6f18a
+        run: |
+          set -euo pipefail
+          asset="git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSL -o "/tmp/${asset}" "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/${asset}"
+          echo "${GIT_CLIFF_SHA512}  /tmp/${asset}" | sha512sum -c -
+          tar -xzf "/tmp/${asset}" -C /tmp
+          install -m 0755 "/tmp/git-cliff-${GIT_CLIFF_VERSION}/git-cliff" /usr/local/bin/git-cliff
+          git-cliff --version
+
+      - name: Generate changelog
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git-cliff --unreleased --tag "$TAG" --strip header --output release-notes.md
+          git-cliff --tag "$TAG" --output CHANGELOG.md
+
+      - name: Dry run summary
+        if: ${{ inputs.dry_run }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          echo "Dry run: would create release ${TAG}"
+          cat release-notes.md
+
+      - name: Create tag and build assets
+        if: ${{ !inputs.dry_run }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="ubuntu-initial-setup-${TAG}/" --output="dist/ubuntu-initial-setup-${TAG}.tar.gz" "$TAG"
+          (cd dist && sha256sum "ubuntu-initial-setup-${TAG}.tar.gz" > "ubuntu-initial-setup-${TAG}.tar.gz.sha256")
+          git push origin "$TAG"
+
+      - name: Publish GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          args=(--title "$TAG" --notes-file release-notes.md --verify-tag)
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          else
+            args+=(--latest)
+          fi
+          gh release create "$TAG" \
+            "dist/ubuntu-initial-setup-${TAG}.tar.gz" \
+            "dist/ubuntu-initial-setup-${TAG}.tar.gz.sha256" \
+            CHANGELOG.md \
+            "${args[@]}"
